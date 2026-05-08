@@ -1,12 +1,161 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Page Title</title>
+    <title>ESP32 IoT Temperature Monitor</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background: #f0f2f5;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container{
+
+            background: white;
+            width: 400px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            color: #333;
+        }
+
+        .card{
+
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .temperature{
+
+            font-size: 50px;
+            color: #ff5722;
+            font-weight: bold;
+        }
+
+        .status{
+
+            font-size: 24px;
+            margin-top: 15px;
+            color: #2196F3;
+        }
+
+        .footer{
+
+            margin-top: 20px;
+            font-size: 14px;
+            color: gray;
+        }
+
+    </style>
 </head>
+
 <body>
 
-<h1>Kiki</h1>
-<p>Yoii</p>
+    <div class="container">
+
+        <h1>🌡️ ESP32 IoT Monitor</h1>
+
+        <div class="card">
+
+            <h2>Suhu Ruangan</h2>
+
+            <div class="temperature" id="temp">
+                0 °C
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Status Servo</h2>
+
+            <div class="status" id="servoStatus">
+                Menunggu data...
+            </div>
+
+        </div>
+
+        <div class="footer">
+            MQTT + LM35 + Servo MG90S
+        </div>
+
+    </div>
+
+    <!-- MQTT WebSocket -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <script>
+
+        // ====================================
+        // MQTT Broker
+        // ====================================
+
+        const client = mqtt.connect(
+            "wss://broker.hivemq.com:8884/mqtt"
+        );
+
+        // ====================================
+        // CONNECT
+        // ====================================
+
+        client.on("connect", function () {
+
+            console.log("MQTT Connected");
+
+            client.subscribe("/suhu/");
+
+        });
+
+        // ====================================
+        // RECEIVE MQTT
+        // ====================================
+
+        client.on("message", function (topic, message) {
+
+            let suhu = parseFloat(message.toString());
+
+            // tampilkan suhu
+            document.getElementById("temp").innerHTML =
+                suhu.toFixed(2) + " °C";
+
+            // =================================
+            // STATUS SERVO
+            // =================================
+
+            if(suhu < 20){
+
+                document.getElementById("servoStatus").innerHTML =
+                    "↻ Servo Searah Jarum Jam";
+
+            }
+
+            else if(suhu == 20){
+
+                document.getElementById("servoStatus").innerHTML =
+                    "⏸ Servo Stop";
+
+            }
+
+            else{
+
+                document.getElementById("servoStatus").innerHTML =
+                    "↺ Servo Berlawanan Jarum Jam";
+
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>
